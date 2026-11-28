@@ -89,6 +89,8 @@ var saved_position := Vector3.ZERO
 var saved_map := ""
 
 var _last_minute := -1
+## True once the player has been told that Italian speakers prefer Italian. Once a session is enough.
+var _told_about_italian := false
 
 
 func _ready() -> void:
@@ -337,7 +339,11 @@ func send(person: Person, text: String, in_person: bool) -> String:
 	person.history.append({"from": "player", "text": text})
 	var tone: String = await llm.tone_of(text)
 	var request := LLM.request_of(text)
-	var result := Rules.resolve(person, tone, request, in_person, self, rng)
+	var in_italian := LLM.is_italian(text)
+	var result := Rules.resolve(person, tone, request, in_person, self, rng, in_italian)
+	if person.italian and not in_italian and not _told_about_italian:
+		_told_about_italian = true
+		notice.emit("%s doesn't look keen on English. People here are friendlier if you try Italian." % person.name)
 	if person.kind == "met":
 		if tone != "mean" and not contacts.has(person):
 			contacts.append(person)

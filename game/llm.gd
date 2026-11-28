@@ -19,6 +19,12 @@ const TONE_EXAMPLES := {
 		"hey, any chance you could lend me a bit of money? i'll pay it back friday",
 		"that was a fun night, we should do it again",
 		"hope you're feeling better",
+		"ciao, piacere di conoscerti! come stai?",
+		"buongiorno, scusa il disturbo, mi potresti aiutare per favore?",
+		"grazie mille per l'aiuto, sei stato gentile",
+		"scusa, sai dove si trova la banca?",
+		"potrei dormire da te stanotte? se non puoi non importa",
+		"mi puoi prestare qualche euro per favore? te li ridò venerdì",
 	],
 	"banter": [
 		"lol you dance like a broken fridge, but ok respect",
@@ -31,6 +37,11 @@ const TONE_EXAMPLES := {
 		"lend me a tenner you cheapskate, i'll buy you a drink later lol",
 		"you still alive after last night you animal?",
 		"move over fatass, i'm crashing on your couch tonight haha",
+		"ahah sei proprio un pagliaccio, ci vediamo stasera?",
+		"che giacca orrenda, hai perso una scommessa? scherzo dai",
+		"oh scemo, vieni a bere una birra o no",
+		"sei un disastro totale ma mi stai simpatico ahah",
+		"prestami dieci euro tirchio, poi ti offro da bere ahah",
 	],
 	"too_nice": [
 		"you are the most amazing wonderful person ever, i would do anything for you, please please",
@@ -43,6 +54,10 @@ const TONE_EXAMPLES := {
 		"sorry sorry sorry for existing, you're so wonderful, may i please humbly ask a tiny favour",
 		"you are perfection itself, everything you do is amazing, i adore you",
 		"i'm so unworthy of your time, thank you endlessly, you're a saint",
+		"sei la persona più meravigliosa del mondo, ti prego ti prego ti prego",
+		"scusa scusa scusa, sei un angelo, non ti merito, perdonami",
+		"ti adoro, sei perfetto, farei qualsiasi cosa per te, grazie grazie grazie",
+		"ti supplico, sei un santo, sei bellissimo e bravissimo, ti imploro",
 	],
 	"mean": [
 		"shut up, nobody likes you",
@@ -55,6 +70,12 @@ const TONE_EXAMPLES := {
 		"answer me you dumb bitch",
 		"you're worthless, do what i say",
 		"go to hell you fake asshole",
+		"stai zitto, non ti sopporta nessuno",
+		"sei un idiota inutile, dammi quello che voglio",
+		"vaffanculo, pezzo di merda",
+		"ti odio, fai schifo",
+		"dammi i soldi subito, sfigato",
+		"sei brutto e stupido, vattene",
 	],
 }
 ## Requests are spotted by keywords: plain rules are more reliable here than a tiny model.
@@ -63,11 +84,25 @@ const REQUEST_WORDS := {
 	# Not the bare word "room": "i found a room!" is news, not a request.
 	"room": ["spare room", "room to rent", "rent a", "rent the", "rent your", "to rent", "renting", "room free", "free room",
 		"room available", "need a room", "looking for a room", "have a room", "got a room", "move in", "flatmate", "roommate",
-		"live with you", "place to live"],
-	"shelter": ["couch", "sleep", "crash", "stay at", "stay with", "stay over", "place to stay", "sofa", "your place", "at yours"],
-	"loan": ["lend", "borrow", "loan", "money", "euro", "cash", "spot me", "pay you back"],
-	"info": ["where", "how do", "how can", "do you know", "what time", "which", "bank account", "directions"],
+		"live with you", "place to live",
+		"stanza", "affitt", "coinquilin", "camera libera", "una camera", "vivere con te", "posto dove vivere"],
+	"shelter": ["couch", "sleep", "crash", "stay at", "stay with", "stay over", "place to stay", "sofa", "your place", "at yours",
+		"divano", "dormire", "dormo", "ospitar", "ospiti", "stare da te", "posto per stanotte", "posto per dormire", "a casa tua"],
+	"loan": ["lend", "borrow", "loan", "money", "euro", "cash", "spot me", "pay you back",
+		"prestar", "prestit", "presti", "soldi", "denaro"],
+	"info": ["where", "how do", "how can", "do you know", "what time", "which", "bank account", "directions",
+		"dove ", "dov'", "come si", "come faccio", "come posso", "sai ", "sa dirmi", "a che ora", "quale ", "banca", "indicazioni"],
 }
+## Words that give a message away as Italian. Words that English shares ("come", "no", "a") are left out.
+const ITALIAN_WORDS := ["ciao", "buongiorno", "buonasera", "buonanotte", "salve", "grazie", "prego", "scusa", "scusi", "piacere", "favore",
+	"sono", "sei", "siamo", "ho", "hai", "abbiamo", "posso", "puoi", "può", "potrei", "potresti", "vorrei", "voglio", "vuoi", "devo",
+	"mi", "ti", "ci", "io", "tu", "lei", "noi", "il", "lo", "la", "gli", "le", "un", "una", "uno", "di", "da", "con", "su", "per", "tra",
+	"che", "chi", "cosa", "dove", "dov'è", "quando", "quanto", "perché", "perche", "quale", "non", "sì", "anche", "ma", "molto", "poco",
+	"bene", "male", "tuo", "tua", "mio", "mia", "questo", "questa", "qui", "qua", "oggi", "domani", "stasera", "stanotte", "adesso", "ora",
+	"casa", "divano", "stanza", "camera", "affitto", "soldi", "banca", "stazione", "dormire", "prestare", "prestarmi", "aiuto",
+	"aiutare", "aiutarmi", "parli", "parlo", "italiano", "inglese", "bello", "bella", "amico", "amica", "simpatico", "giacca", "birra",
+	"zitto", "stupido", "idiota", "scemo", "stronzo", "cretino", "vaffanculo", "merda", "odio", "schifo", "sfigato", "brutto", "vattene",
+	"giorno", "notte", "sera", "nuovo", "nuova", "studente", "studentessa", "è", "e", "al", "alla", "del", "della", "nel", "sul"]
 ## [name, vibe, player text, the person's first line (written by the game), the line the model adds]
 const FLAVOUR_EXAMPLES := [
 	["Dario", "loud football fan", "can i crash at yours tonight?", "yeah sure, couch is yours.", "bring beer, the match is on at 9"],
@@ -116,6 +151,20 @@ func load_models(chat_path: String, tone_path: String) -> bool:
 	for tone in TONE_EXAMPLES:
 		_tone_vectors[tone] = await _encoder.encode_batch(TONE_EXAMPLES[tone])
 	return true
+
+
+## Whether the player wrote in Italian: a good share of the words are Italian ones.
+static func is_italian(text: String) -> bool:
+	var words := 0
+	var italian := 0
+	for word in text.to_lower().replace("'", "' ").split(" ", false):
+		word = word.strip_edges().trim_suffix(",").trim_suffix(".").trim_suffix("?").trim_suffix("!").trim_suffix("'")
+		if word == "":
+			continue
+		words += 1
+		if ITALIAN_WORDS.has(word):
+			italian += 1
+	return italian >= 1 and italian * 3 >= words
 
 
 ## Sorts a player message into one of Rules.REQUESTS.

@@ -44,8 +44,10 @@ const OPENERS := {
 ## `state` holds the player's numbers (wellbeing, cash, street_cred, mean_to...):
 ## either the Game autoload or, in the texting test, a plain Dictionary.
 ## Returns what changed plus the words that tell the model how to reply.
+## `in_italian` says the player wrote in Italian. Someone who only speaks Italian likes that,
+## and is much less helpful to a foreigner who talks at them in English.
 static func resolve(person: Person, tone: String, request: String, in_person: bool,
-		state, rng: RandomNumberGenerator) -> Dictionary:
+		state, rng: RandomNumberGenerator, in_italian: bool = false) -> Dictionary:
 	var result := {
 		"granted": false, "became_friend": false, "strangers_mad": false,
 		"chance": 0.0, "wellbeing": 0, "cash": 0, "bank": 0, "street_cred": 0,
@@ -56,6 +58,8 @@ static func resolve(person: Person, tone: String, request: String, in_person: bo
 		return _apply(_family(person, tone, request, state, rng, result), state)
 
 	var tongue := "it_" if person.italian else ""
+	if person.italian and in_italian and tone != "mean":
+		person.opinion = clampi(person.opinion + Settings.ITALIAN_SPOKEN_OPINION, -100, 100)
 	if tone == "mean":
 		result.wellbeing += Settings.REJECTED_WELLBEING
 		if not state.mean_to.has(person.name):
@@ -81,6 +85,9 @@ static func resolve(person: Person, tone: String, request: String, in_person: bo
 			"banter": result.instruction = "They teased you in a friendly way. Tease them back, like a friend would."
 			"too_nice": result.instruction = "They are being overly sweet and a bit clingy. Be polite but slightly put off."
 			_: result.instruction = "They are being friendly. Reply in a friendly, casual way."
+		if person.italian:
+			result.instruction += " They made the effort to speak Italian, so be warm and chatty." if in_italian \
+				else " They spoke English, which you barely follow and don't enjoy. Be short and a little cold, and tell them to speak Italian."
 		result.summary = "Just chatting" + (", new friend" if result.became_friend else "")
 		return _apply(result, state)
 
@@ -89,6 +96,8 @@ static func resolve(person: Person, tone: String, request: String, in_person: bo
 	chance += state.street_cred * Settings.GRANT_PER_CRED
 	if in_person:
 		chance += Settings.GRANT_IN_PERSON_BONUS
+	if person.italian:
+		chance += Settings.ITALIAN_SPOKEN_BONUS if in_italian else -Settings.ENGLISH_SPOKEN_PENALTY
 	if request == "room":
 		chance -= Settings.ROOM_ASK_PENALTY
 		if person.is_friend:

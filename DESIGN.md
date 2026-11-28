@@ -31,6 +31,7 @@ A broke international student lands in Milan with 15,500 euro in cash and owes t
 - Tone is sorted by a separate small meaning-comparison model (bge-small) against example messages. Requests are spotted by keywords.
 - Replies to requests and insults open with a line the game wrote, so the outcome is always clear; the model adds one line of personality.
 - Family and students text in casual English, swearing allowed. People met on the street answer in Italian, except one in ten who speaks English (changed 28 November 2026). They understand the player either way, and the notebook and on-screen notices stay in English, so outcomes are still clear.
+- **Speaking Italian pays.** Someone who only speaks Italian is more likely to say yes to a message written in Italian, thinks a little better of the player for it, and chats warmly. The same person is much less likely to help when addressed in English, and is curt. The game tells the player once. English speakers, students and family don't care which language is used.
 - Each person remembers a short summary of past conversations (what was asked, rudeness, debts). The game keeps the summary and gives it to the model as background.
 
 ## People
