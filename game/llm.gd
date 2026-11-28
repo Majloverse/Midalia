@@ -82,6 +82,19 @@ const CHAT_EXAMPLES := [
 	["Elena", "sarcastic med student", "you are so perfect and amazing, i adore you", "They are being overly sweet and a bit clingy. Be polite but slightly put off.", "uh... thanks? bit much but ok"],
 ]
 
+## The same two kinds of example, for people who answer in Italian.
+const FLAVOUR_EXAMPLES_IT := [
+	["Dario", "loud football fan", "can i crash at yours tonight?", "sì dai, il divano è tuo.", "porta la birra, alle 9 c'è la partita"],
+	["Elena", "sarcastic med student", "could you lend me 30 euro?", "no, adesso non posso.", "ho tipo 4 euro e un esame di anatomia"],
+	["Nico", "sleepy barista", "shut up you loser", "ma come ti permetti? arrangiati.", "sono in piedi dalle 5 a fare caffè a gente più simpatica di te"],
+	["Marta", "party girl", "do you know where the bank is?", "sì lo so, ti spiego.", "è vicino alla stazione, accanto al bar dello spritz a 3 euro"],
+]
+const CHAT_EXAMPLES_IT := [
+	["Dario", "loud football fan", "hey, good to meet you", "They are being friendly. Reply in a friendly, casual way.", "piacere mio! la guardi la partita domenica?"],
+	["Marta", "party girl", "your dancing was tragic lol", "They teased you in a friendly way. Tease them back, like a friend would.", "senti chi parla, sei caduto dal tavolo ahahah"],
+	["Elena", "sarcastic med student", "you are so perfect and amazing, i adore you", "They are being overly sweet and a bit clingy. Be polite but slightly put off.", "ehm... grazie? un po' troppo ma ok"],
+]
+
 var _reply_chat
 var _encoder
 var _tone_vectors := {}  # tone -> Array of example vectors
@@ -141,29 +154,31 @@ func tone_of(text: String) -> String:
 func reply(person: Person, history: Array, result: Dictionary) -> String:
 	var text: String = history[-1].text
 	var messages: Array = []
+	# Someone who only speaks Italian gets Italian examples, and is asked to answer in Italian.
+	var how := " in Italian" if person.italian else ""
 	if result.opener != "":
-		for e in FLAVOUR_EXAMPLES:
-			messages.append({"role": "user", "content": _flavour_prompt(e[0], e[1], e[2], e[3])})
+		for e in FLAVOUR_EXAMPLES_IT if person.italian else FLAVOUR_EXAMPLES:
+			messages.append({"role": "user", "content": _flavour_prompt(e[0], e[1], e[2], e[3], how)})
 			messages.append({"role": "assistant", "content": e[4]})
-		messages.append({"role": "user", "content": _flavour_prompt(person.name, person.vibe, text, result.opener)})
+		messages.append({"role": "user", "content": _flavour_prompt(person.name, person.vibe, text, result.opener, how)})
 	else:
-		for e in CHAT_EXAMPLES:
-			messages.append({"role": "user", "content": _chat_prompt(e[0], e[1], e[2], e[3])})
+		for e in CHAT_EXAMPLES_IT if person.italian else CHAT_EXAMPLES:
+			messages.append({"role": "user", "content": _chat_prompt(e[0], e[1], e[2], e[3], how)})
 			messages.append({"role": "assistant", "content": e[4]})
-		messages.append({"role": "user", "content": _chat_prompt(person.name, person.vibe, text, result.instruction)})
+		messages.append({"role": "user", "content": _chat_prompt(person.name, person.vibe, text, result.instruction, how)})
 	var stream = await _reply_chat.complete(messages, {})
 	var written: String = "" if stream == null else _tidy(await stream.completed())
 	if result.opener == "":
-		return written if written != "" else "lol"
+		return written if written != "" else ("boh" if person.italian else "lol")
 	return (result.opener + " " + written).strip_edges()
 
 
-func _flavour_prompt(who: String, vibe: String, text: String, opener: String) -> String:
-	return "%s is a %s.\nFriend texts: \"%s\"\n%s texts back: \"%s\"\n%s adds one more short line that fits their personality:" % [who, vibe, text, who, opener, who]
+func _flavour_prompt(who: String, vibe: String, text: String, opener: String, how: String = "") -> String:
+	return "%s is a %s.\nFriend texts: \"%s\"\n%s texts back: \"%s\"\n%s adds one more short line%s that fits their personality:" % [who, vibe, text, who, opener, who, how]
 
 
-func _chat_prompt(who: String, vibe: String, text: String, instruction: String) -> String:
-	return "%s is a %s.\nFriend texts: \"%s\"\n%s\n%s texts back:" % [who, vibe, text, instruction, who]
+func _chat_prompt(who: String, vibe: String, text: String, instruction: String, how: String = "") -> String:
+	return "%s is a %s.\nFriend texts: \"%s\"\n%s\n%s texts back%s:" % [who, vibe, text, instruction, who, how]
 
 
 func _tidy(text: String) -> String:

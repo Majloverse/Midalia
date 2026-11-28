@@ -16,6 +16,16 @@ const OPENERS := {
 	"loan_no": ["sorry, can't lend you anything right now.", "nah, no money to spare.", "can't, i'm broke too."],
 	"info_yes": ["yeah i know, i'll tell you.", "sure, i can help with that."],
 	"info_no": ["no idea, sorry.", "dunno, google it."],
+	# The same, from people who only speak Italian.
+	"it_mean": ["ma come ti permetti? arrangiati.", "no. non parlarmi così.", "ahah no. ciao."],
+	"it_shelter_yes": ["sì dai, stanotte puoi dormire sul mio divano.", "va bene, il divano è tuo per stanotte.", "certo, vieni, puoi dormire da me."],
+	"it_shelter_no": ["no mi dispiace, stanotte non posso ospitarti.", "stanotte no, scusa.", "scusa, da me non c'è posto."],
+	"it_room_yes": ["ok, puoi prendere la stanza libera. %d euro a settimana.", "va bene, la stanza è tua per %d euro a settimana.", "dai, ci serve un coinquilino. %d euro a settimana."],
+	"it_room_no": ["no scusa, la stanza non è libera.", "mi dispiace, non cerchiamo un coinquilino.", "niente da fare, la stanza è occupata."],
+	"it_loan_yes": ["ok, ti posso prestare %d euro.", "va bene, ti do %d euro.", "d'accordo, %d euro, ma li rivoglio."],
+	"it_loan_no": ["mi dispiace, adesso non posso prestarti niente.", "no, non ho soldi da dare.", "non posso, sono al verde anch'io."],
+	"it_info_yes": ["sì lo so, ti spiego.", "certo, ti aiuto io."],
+	"it_info_no": ["boh, non lo so.", "non ne ho idea, cerca su google."],
 	# Family
 	"family_mean": ["Excuse me? Do not speak to me like that.", "Watch your mouth. We'll talk when you calm down."],
 	"family_no_account": ["We can only send money by bank transfer. Open an Italian account first.", "I can't send cash abroad. Get a bank account there and send me the details."],
@@ -45,6 +55,7 @@ static func resolve(person: Person, tone: String, request: String, in_person: bo
 	if person.kind == "family":
 		return _apply(_family(person, tone, request, state, rng, result), state)
 
+	var tongue := "it_" if person.italian else ""
 	if tone == "mean":
 		result.wellbeing += Settings.REJECTED_WELLBEING
 		if not state.mean_to.has(person.name):
@@ -54,7 +65,7 @@ static func resolve(person: Person, tone: String, request: String, in_person: bo
 				result.street_cred += Settings.STRANGERS_MAD_CRED
 				result.wellbeing += Settings.STRANGERS_MAD_WELLBEING
 		person.remember("They were rude to you.")
-		result.opener = _pick("mean", rng)
+		result.opener = _pick(tongue + "mean", rng)
 		result.summary = "Rejected for being mean"
 		return _apply(result, state)
 
@@ -101,12 +112,12 @@ static func resolve(person: Person, tone: String, request: String, in_person: bo
 				result.cash += Settings.LOAN_AMOUNT
 				person.remember("You lent them %d euro and they owe you." % Settings.LOAN_AMOUNT)
 			"info": person.remember("You gave them some useful info.")
-		result.opener = _pick(request + "_yes", rng, amount)
+		result.opener = _pick(tongue + request + "_yes", rng, amount)
 		result.summary = "Asked for %s: yes" % request
 	else:
 		result.wellbeing += Settings.REJECTED_WELLBEING
 		person.remember("They asked you %s and you said no." % ask)
-		result.opener = _pick(request + "_no", rng)
+		result.opener = _pick(tongue + request + "_no", rng)
 		result.summary = "Asked for %s: no" % request
 	return _apply(result, state)
 

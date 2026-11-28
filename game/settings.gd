@@ -180,6 +180,8 @@ const SCOOTER_FEE_MINUTES := 10
 const SCOOTER_SPEED := 12.0
 # How many strangers walk the streets round you by day. Fewer in the evening, a handful at night.
 const WALKERS := 22
+# The share of people on the street who speak English. The rest answer in Italian.
+const STREET_ENGLISH_SHARE := 0.1
 
 const WALK_SPEED := 4.0
 const RUN_SPEED := 7.5

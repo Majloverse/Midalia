@@ -30,7 +30,7 @@ A broke international student lands in Milan with 15,500 euro in cash and owes t
 - Model: Gemma 3 4B, running locally (chosen 18 November 2026 after testing models from 270M to 4B; smaller ones were faster but less in character). Built so the model can be swapped.
 - Tone is sorted by a separate small meaning-comparison model (bge-small) against example messages. Requests are spotted by keywords.
 - Replies to requests and insults open with a line the game wrote, so the outcome is always clear; the model adds one line of personality.
-- Everyone texts in casual English, swearing allowed. Italian appears only on signs.
+- Family and students text in casual English, swearing allowed. People met on the street answer in Italian, except one in ten who speaks English (changed 28 November 2026). They understand the player either way, and the notebook and on-screen notices stay in English, so outcomes are still clear.
 - Each person remembers a short summary of past conversations (what was asked, rudeness, debts). The game keeps the summary and gives it to the model as background.
 
 ## People

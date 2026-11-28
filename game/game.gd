@@ -345,7 +345,7 @@ func send(person: Person, text: String, in_person: bool) -> String:
 		if request == "shelter" and result.granted:
 			_offer_couch(person, result)
 		if request == "room" and result.granted:
-			result.opener += " i'm at %s, come by and pay the first week." % person.home.capitalize()
+			result.opener += (" sto in %s, passa e paga la prima settimana." if person.italian else " i'm at %s, come by and pay the first week.") % person.home.capitalize()
 			add_note("%s will rent me a room at %s for %d euro a week. I move in by going there and paying the first week." % [person.name, person.home.capitalize(), person.room_rent])
 			shelter_changed.emit()
 	if result.strangers_mad:
@@ -357,7 +357,7 @@ func send(person: Person, text: String, in_person: bool) -> String:
 
 func _offer_couch(person: Person, result: Dictionary) -> void:
 	shelter_host = person
-	result.opener += " i'm at %s." % person.home.capitalize()
+	result.opener += (" sto in %s." if person.italian else " i'm at %s.") % person.home.capitalize()
 	add_note("%s said I can sleep on their couch tonight, at %s." % [person.name, person.home.capitalize()])
 	person.betrayal = ""
 	person.cancel_at = -1
@@ -379,7 +379,7 @@ func _check_cancelled_couch() -> void:
 		return
 	host.cancel_at = -1
 	shelter_host = null
-	host.history.append({"from": "person", "text": "hey sorry, something came up. you can't stay at mine tonight."})
+	host.history.append({"from": "person", "text": "ehi scusa, è saltato fuori un imprevisto. stanotte non puoi stare da me." if host.italian else "hey sorry, something came up. you can't stay at mine tonight."})
 	host.remember("You offered them your couch and then cancelled on them.")
 	add_note("%s cancelled. I can't sleep at their place." % host.name)
 	notice.emit("New message from %s." % host.name)
@@ -631,7 +631,7 @@ func _flatmate_night() -> String:
 		rent_raised = true
 		rent = int(rent * (1.0 + Settings.RENT_UP_SHARE) / 5.0) * 5
 		flatmate.room_rent = rent
-		flatmate.history.append({"from": "person", "text": "hey so the landlord put the rent up. it's %d a week now. nothing i can do." % rent})
+		flatmate.history.append({"from": "person", "text": ("senti, il padrone ha alzato l'affitto. adesso sono %d a settimana. non posso farci niente." if flatmate.italian else "hey so the landlord put the rent up. it's %d a week now. nothing i can do.") % rent})
 		flatmate.remember("You put their rent up to %d euro a week and blamed the landlord." % rent)
 		add_note("%s put the rent up to %d euro a week." % [flatmate.name, rent])
 		return " %s texted: the rent is now %d euro a week." % [flatmate.name, rent]
@@ -646,7 +646,7 @@ func _check_kicked_out() -> void:
 	if kick_at < 0 or total_minutes() < kick_at:
 		return
 	kick_at = -1
-	flatmate.history.append({"from": "person", "text": "listen, my cousin needs the room. you have to be out tonight. sorry."})
+	flatmate.history.append({"from": "person", "text": "senti, la stanza serve a mio cugino. devi andartene stasera. scusa." if flatmate.italian else "listen, my cousin needs the room. you have to be out tonight. sorry."})
 	flatmate.remember("You threw them out of the room with a few hours' notice.")
 	add_note("%s threw me out. I need somewhere to sleep tonight." % flatmate.name)
 	notice.emit("New message from %s: you have to be out of the room tonight." % flatmate.name)

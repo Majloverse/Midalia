@@ -5,7 +5,7 @@ extends Node3D
 ## By day they come out of their own door and walk the streets: on until they meet a wall,
 ## then along it, now and then off across the street. Anyone left far behind goes back
 ## indoors and somebody else comes out nearer by.
-## You can talk to any of them (E), like anyone else in the game. Once someone has given
+## You can talk to any of them (E), like anyone else in the game. Most answer in Italian; one in ten speaks English. Once someone has given
 ## you their number, their house is on your map.
 
 const BLOCK := 150.0   # metres: the size of the squares the city is settled in
@@ -22,20 +22,20 @@ const SURNAMES := ["Rossi", "Bianchi", "Ferrari", "Colombo", "Russo", "Galli", "
 const VIBES := [
 	"retired tram driver who complains about how Milan used to be",
 	"stressed fashion intern who is always late",
-	"old lady who feeds pigeons and calls everyone tesoro",
+	"pensioner who feeds pigeons and calls everyone tesoro",
 	"barista who has opinions about how you drink coffee",
 	"football fan who only talks about Inter",
 	"delivery rider who is tired of everything",
 	"lawyer in a suit who checks their phone mid-sentence",
 	"art student who thinks everything is a concept",
-	"nonno who gives life advice nobody asked for",
+	"grandparent type who gives life advice nobody asked for",
 	"influencer who films everything for their story",
 	"taxi driver who hates scooters with a passion",
 	"nurse coming off a night shift, kind but exhausted",
 	"aspiring DJ who invites everyone to a gig",
 	"landlord type who sizes up how much money you have",
 	"philosophy student who answers questions with questions",
-	"gym-obsessed guy who calls everyone bro",
+	"gym obsessive who calls everyone bro",
 	"gossip who knows everything about the whole street",
 	"architect who is offended by ugly buildings",
 ]
@@ -144,8 +144,9 @@ func _settle(block: Vector2i) -> void:
 				name = "%s %s" % [NAMES[_rng.randi() % NAMES.size()], SURNAMES[_rng.randi() % SURNAMES.size()]]
 			_named[name] = true
 			person.name = name
-			person.vibe = "%s, and lives at %s" % [VIBES[_rng.randi() % VIBES.size()], address.capitalize()]
+			person.vibe = VIBES[_rng.randi() % VIBES.size()]
 			person.home = address
+			person.italian = _rng.randf() >= Settings.STREET_ENGLISH_SHARE
 			person.door = [door.x, door.z, door.yaw]
 			people.append(person)
 

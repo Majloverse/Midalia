@@ -78,7 +78,8 @@ func open(person: Person) -> void:
 	_your_line.text = ""
 	if person.history.is_empty():
 		# The first hello is written by the game so every introduction is clear.
-		person.history.append({"from": "person", "text": "hey! i'm %s. you new here?" % person.name})
+		var hello := "ciao! sono %s. sei nuovo qui?" if person.italian else "hey! i'm %s. you new here?"
+		person.history.append({"from": "person", "text": hello % person.name})
 	_their_line.text = _last_from_them()
 	_panel.visible = true
 	Game.modal_open = true
