@@ -44,10 +44,10 @@ static func _room() -> Dictionary:
 	var title := "A room of your own"
 	var flats: Array = []
 	var cheapest := 0
-	for flat in Game.FLATS:
-		for person in Game.rooms_at(flat):
-			if not flats.has(flat):
-				flats.append(flat)
+	for person in Game.contacts:
+		if person.room_rent > 0 and person.home != "":
+			if not flats.has(person.home):
+				flats.append(person.home)
 			if cheapest == 0 or person.room_rent < cheapest:
 				cheapest = person.room_rent
 	if flats.is_empty():

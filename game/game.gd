@@ -59,6 +59,8 @@ var rent_raised: bool
 var kick_at: int
 ## Strangers with a room advertised on the university notice board.
 var landlords: Array[Person]
+## People met on the street that you have talked to. They are saved with the game; the rest of the city is not.
+var strangers: Array[Person]
 var ate_today: bool
 var snacks_today: int
 ## Food you own (ids from Food.ITEMS). It sits in your kitchen when you have a home, in your bag when you don't.
@@ -128,6 +130,7 @@ func reset() -> void:
 	nights_home = 0
 	rent_raised = false
 	kick_at = -1
+	strangers = []
 	ate_today = false
 	snacks_today = 0
 	food = []
@@ -243,10 +246,12 @@ func save_game(inside: String, position: Vector3) -> void:
 	people.append_array(contacts.filter(func(p): return p.kind == "family"))
 	people.append_array(partygoers)
 	people.append_array(landlords)
+	people.append_array(strangers)
 	var data := {
 		"home": home, "flatmate": people.find(flatmate), "rent": rent, "rent_due_day": rent_due_day,
 		"nights_home": nights_home, "rent_raised": rent_raised, "kick_at": kick_at, "ate_today": ate_today,
 		"landlords": landlords.map(func(p): return people.find(p)),
+		"strangers": strangers.map(func(p): return people.find(p)),
 		"food": food, "owned": owned, "study_hours": study_hours, "snacks_today": snacks_today,
 		"wellbeing": wellbeing, "cash": cash, "street_cred": street_cred, "day": day, "minutes": minutes,
 		"bank_account": bank_account, "bank_balance": bank_balance, "tuition_owed": tuition_owed,
@@ -287,6 +292,7 @@ func load_game() -> bool:
 	# Saves from before the second quest have none of these; they keep the fresh values from reset().
 	if data.has("landlords"):
 		landlords.assign(data.landlords.map(func(i): return people[int(i)]))
+		strangers.assign(data.get("strangers", []).map(func(i): return people[int(i)]))
 		home = data.home
 		flatmate = people[int(data.flatmate)] if int(data.flatmate) >= 0 else null
 		rent = int(data.rent)

@@ -30,7 +30,7 @@ A broke international student lands in Milan with 15,500 euro in cash and owes t
 - Model: Gemma 3 4B, running locally (chosen 18 November 2026 after testing models from 270M to 4B; smaller ones were faster but less in character). Built so the model can be swapped.
 - Tone is sorted by a separate small meaning-comparison model (bge-small) against example messages. Requests are spotted by keywords.
 - Replies to requests and insults open with a line the game wrote, so the outcome is always clear; the model adds one line of personality.
-- Everyone texts in casual English, swearing allowed. Italian appears only on signs and from strangers the player can't talk to.
+- Everyone texts in casual English, swearing allowed. Italian appears only on signs.
 - Each person remembers a short summary of past conversations (what was asked, rudeness, debts). The game keeps the summary and gives it to the model as background.
 
 ## People
@@ -144,7 +144,9 @@ Agreed 18 November 2026.
 Added 28 November 2026.
 
 - **Rental scooters** stand by street lamps round the neighbourhood (lime dots on the map). E unlocks one for 1 euro; riding then costs 1 euro every 10 in-game minutes, from the pocket first and then the bank. F parks it anywhere. Walking into a building or running out of money parks it too. They are faster than running.
-- **Strangers** walk the streets near the player: about 22 by day, fewer in the evening, a handful at night. They only speak Italian; E gets one line.
+- **The people of the city** walk the streets near the player: about 22 by day, fewer in the evening, a handful at night. Changed 28 November 2026: anyone can be talked to (E), exactly like the students at the party, with the same tones, requests and hidden natures.
+- **Everyone has a home.** The city is settled a block at a time as the player gets near: each block gets front doors on real walls, with a few people behind each. People step out of their own door. Once someone has given the player their number, their house is on the map. A couch or a room they offer is at that address; inside, every house uses the same flat.
+- People the player has talked to are saved with the game, with their address. Everyone else is made afresh each time the game starts.
 
 ## First build
 

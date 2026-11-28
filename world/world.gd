@@ -48,6 +48,8 @@ var _my_food: Node3D            # your food, standing on the lodger's shelf at h
 var _transition: Transition
 var _player: Player
 var _flat_doors := {}   # sign -> the Area3D at that flat's street door
+var _house := {}        # the flat that stands in for the inside of every house in the city
+var _house_check := 0.0
 var _street_doors := {}  # sign -> [where you stand outside, which way you face]
 var _interiors := {}    # sign -> what Interiors built for it
 var _npcs := {}         # Person -> their body in the world
@@ -103,11 +105,14 @@ func _ready() -> void:
 	_map.scooters = _scooters
 	_walkers = Walkers.new()
 	add_child(_walkers)
-	_walkers.setup(_player)
+	_walkers.setup(self, _player)
 	Game.notice.connect(_hud.show_message)
 	Game.shelter_changed.connect(_refresh_flat_doors)
 	Game.night_ended.connect(_on_night_ended)
 	Game.home_lost.connect(_on_home_lost)
+	for person in Game.strangers:
+		if person.door.size() == 3:
+			add_house(person.home, {"x": person.door[0], "z": person.door[1], "yaw": person.door[2]})
 	if Game.flatmate != null:
 		_bring_home(Game.flatmate)
 	_refresh_flat_doors()
@@ -156,6 +161,14 @@ func _process(_delta: float) -> void:
 	# Indoors, the map shows the building's street door: the rooms themselves are built off the map.
 	_map.focus = _street_doors[_inside][0] if _street_doors.has(_inside) else _player.global_position
 	_map.facing = _player.facing()
+	# The houses of people who have given you their number go on the map.
+	_house_check -= _delta
+	if _house_check <= 0.0:
+		_house_check = 1.0
+		for person in Game.strangers:
+			if Game.contacts.has(person) and _street_doors.has(person.home) and not _map.places.has(person.home):
+				_map.places[person.home] = _street_doors[person.home][0]
+				_map.icons[person.home] = "flat"
 	if Game.wellbeing <= 0 and not _game_over and not Game.modal_open:
 		_show_game_over()
 
@@ -198,7 +211,10 @@ func _on_interact(area: Area3D) -> void:
 		"scooter":
 			_scooters.rent(area.get_meta("scooter"))
 		"talk":
-			_talk.open(area.get_meta("person"))
+			var person: Person = area.get_meta("person")
+			if area.has_meta("stranger") and not Game.strangers.has(person):
+				Game.strangers.append(person)
+			_talk.open(person)
 		"eat":
 			_hud.show_message(Game.eat(Settings.MEAL_PRICE, Settings.MEAL_WELLBEING, "A panino and a coffee, standing at the bar."))
 		"cook":
@@ -247,6 +263,12 @@ func _on_interact(area: Area3D) -> void:
 func _enter(sign: String) -> void:
 	_restock()
 	_inside = sign
+	if is_same(_interiors[sign], _house):
+		# Every house shares one set of rooms, so whoever was at home in the last one visited has to go.
+		for person in _npcs.keys():
+			if person.home != sign and _npcs[person].get_parent() == _house.room:
+				_npcs[person].queue_free()
+				_npcs.erase(person)
 	await _through_door(_interiors[sign].entry, 0.0, Settings.CAMERA_DISTANCE_INDOORS)
 
 
@@ -261,10 +283,14 @@ func _leave() -> void:
 
 ## Only the building you're in is drawn; the rest would cost time for nothing.
 func _show_rooms() -> void:
+	var here = _interiors.get(_inside)
 	for sign in _interiors:
-		_interiors[sign].room.visible = sign == _inside
+		var shown := here != null and is_same(_interiors[sign], here)
+		if is_same(_interiors[sign], _house) and sign != "CASA":
+			continue   # every house shares these rooms; they are switched once, under their own name
+		_interiors[sign].room.visible = shown
 		if _interiors[sign].has("spare"):
-			_interiors[sign].spare.visible = sign == _inside
+			_interiors[sign].spare.visible = shown
 
 
 ## Everything taken off a shelf goes back: when you put your basket back, and each time a shop is entered.
@@ -351,7 +377,7 @@ func _show_my_food() -> void:
 
 ## Things bought online turn up in your room.
 func _show_goods() -> void:
-	for sign in FLAT_LOOKS:
+	for sign in FLAT_LOOKS.keys() + ["CASA"]:
 		var goods: Dictionary = _interiors[sign].goods
 		for id in goods:
 			goods[id].visible = Game.owned.has(id)
@@ -730,6 +756,35 @@ func _build_door(place: Dictionary, at: Dictionary) -> void:
 	_street_doors[place.sign] = [lot.to_global(Vector3(0, 0.1, 2.5)), lot.rotation.y + PI]
 
 
+## A front door for people who live in the city (see Walkers): a door and a number plate on a real wall.
+## Ringing the bell works as at the student flats: a couch if they offered one, a room if they let one.
+func add_house(sign: String, at: Dictionary) -> void:
+	if _street_doors.has(sign):
+		return
+	var lot := Node3D.new()
+	lot.position = Vector3(at.x, 0, at.z)
+	lot.rotation.y = at.yaw
+	add_child(lot)
+	Build.box(lot, Vector3(0, 1.15, 0.05), Vector3(1.3, 2.3, 0.1), Color(0.22, 0.14, 0.09))
+	Build.box(lot, Vector3(0, 2.62, 0.06), Vector3(1.1, 0.34, 0.06), Color(0.9, 0.88, 0.8))
+	Build.sign(lot, Vector3(0, 2.62, 0.1), sign.capitalize(), 30, 0.0, Color(0.1, 0.1, 0.12))
+	var doorstep := Build.trigger(lot, Vector3(0, 1.5, 1.5), Vector3(3, 3, 3), "Ring the bell", "flat")
+	doorstep.set_meta("sign", sign)
+	doorstep.set_meta("message", "")
+	doorstep.set_meta("hours", [])
+	_flat_doors[sign] = doorstep
+	_street_doors[sign] = [lot.to_global(Vector3(0, 0.1, 2.0)), lot.rotation.y + PI]
+	_interiors[sign] = _house
+
+
+## Whether a door already stands within `reach` metres of a spot.
+func door_near(spot: Vector3, reach: float) -> bool:
+	for sign in _street_doors:
+		if Vector2(_street_doors[sign][0].x - spot.x, _street_doors[sign][0].z - spot.z).length() < reach:
+			return true
+	return false
+
+
 func _build_interiors() -> void:
 	_interiors["SUPERMERCATO"] = Shops.supermarket(self, INTERIORS_AT + Vector3(220, 0, 0))
 	_interiors["ALIMENTARI"] = Shops.corner(self, INTERIORS_AT + Vector3(220, 0, 60), Color(0.9, 0.85, 0.7), "ALIMENTARI", 3)
@@ -743,6 +798,10 @@ func _build_interiors() -> void:
 	for sign in FLAT_LOOKS:
 		i += 1
 		_interiors[sign] = Interiors.flat(self, INTERIORS_AT + Vector3(0, 0, 60 + i * 60), FLAT_LOOKS[sign][0], FLAT_LOOKS[sign][1])
+
+	# One more flat stands in for the inside of every house in the city: see add_house().
+	_house = Interiors.flat(self, INTERIORS_AT + Vector3(0, 0, 300), Color(0.86, 0.8, 0.7), Color(0.5, 0.36, 0.22))
+	_interiors["CASA"] = _house
 
 	# The six students at the party.
 	var party_room: Node3D = _interiors["VIA ROMA 12"].room
