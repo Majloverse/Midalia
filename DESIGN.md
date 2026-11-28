@@ -139,6 +139,13 @@ Agreed 18 November 2026.
 - **The computer** has internet: messages to everyone in the phone, and an online marketplace paid from the bank account (so it needs one). The marketplace sells a door lock (no cash theft), a padlocked mini fridge (no food theft), a duvet (better sleep), a textbook (studying counts 1.5 times), a plant and a poster (a little wellbeing once).
 - A two-faced flatmate can also eat a piece of the player's food at night.
 
+### The streets
+
+Added 28 November 2026.
+
+- **Rental scooters** stand by street lamps round the neighbourhood (lime dots on the map). E unlocks one for 1 euro; riding then costs 1 euro every 10 in-game minutes, from the pocket first and then the bank. F parks it anywhere. Walking into a building or running out of money parks it too. They are faster than running.
+- **Strangers** walk the streets near the player: about 22 by day, fewer in the evening, a handful at night. They only speak Italian; E gets one line.
+
 ## First build
 
 Night one and day two only, about 30 real minutes of play.

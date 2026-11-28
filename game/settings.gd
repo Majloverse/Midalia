@@ -171,6 +171,16 @@ const DAY_REAL_MINUTES := 20.0
 const START_HOUR := 18
 
 # --- Walking ---
+# --- The streets ---
+# Rental scooters: a fee to unlock one, then a fee for every so many in-game minutes of riding.
+const SCOOTERS := 24
+const SCOOTER_UNLOCK := 1
+const SCOOTER_FEE := 1
+const SCOOTER_FEE_MINUTES := 10
+const SCOOTER_SPEED := 12.0
+# How many strangers walk the streets round you by day. Fewer in the evening, a handful at night.
+const WALKERS := 22
+
 const WALK_SPEED := 4.0
 const RUN_SPEED := 7.5
 const JUMP_SPEED := 5.0

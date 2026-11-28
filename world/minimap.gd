@@ -34,6 +34,8 @@ var facing := 0.0
 var places := {}
 ## sign -> which badge it wears (a key of BADGES). Set once by the world.
 var icons := {}
+## The rental scooters, to mark the parked ones. Set once by the world.
+var scooters: Scooters
 ## Finds the way along the streets to where the quest sends you.
 var route := Route.new()
 
@@ -246,6 +248,13 @@ func _draw_marks() -> void:
 	var font := ThemeDB.fallback_font
 	var inside := Rect2(Vector2.ZERO, _frame.size).grow(-8)
 	_draw_route(inside)
+	# Scooters you could rent: small lime dots.
+	if scooters != null:
+		for at in scooters.parked():
+			var dot := _on_map(at)
+			if inside.has_point(dot):
+				_marks.draw_circle(dot, 4.5, Color(0.05, 0.06, 0.08))
+				_marks.draw_circle(dot, 3.0, Scooters.GREEN)
 	# The places you can go into: a badge each. The quest's places are drawn last, on top.
 	var order := places.keys().filter(func(sign): return not _targets.has(sign)) + _targets
 	var taken: Array[Rect2] = []  # where names already stand on the big map

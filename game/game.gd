@@ -68,6 +68,8 @@ var cart: Array
 ## Marketplace goods you own (ids from Settings.GOODS).
 var owned: Array[String]
 var study_hours: float
+## Euro spent so far on the scooter being ridden, or -1 while on foot. Kept up to date by the world.
+var ride_cost := -1
 ## The sign of the building the player is in, or "" on the street. Kept up to date by the world.
 var inside := ""
 
@@ -132,6 +134,7 @@ func reset() -> void:
 	cart = []
 	owned = []
 	study_hours = 0.0
+	ride_cost = -1
 	phone_open = false
 	modal_open = false
 	clock_running = true

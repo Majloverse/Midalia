@@ -41,6 +41,8 @@ var _talk: Talk
 var _wheel: WheelScreen
 var _bank: BankScreen
 var _computer: Computer
+var _scooters: Scooters
+var _walkers: Walkers
 var _taken: Array[Area3D] = []  # things off the shop shelves: in your basket, or bought
 var _my_food: Node3D            # your food, standing on the lodger's shelf at home
 var _transition: Transition
@@ -95,6 +97,13 @@ func _ready() -> void:
 	_player.prompt_changed.connect(_hud.set_prompt)
 	_player.interacted.connect(_on_interact)
 	_map.route.skip = [_player.get_rid()]
+	_scooters = Scooters.new()
+	add_child(_scooters)
+	_scooters.setup(_player, _hud, city.lamps)
+	_map.scooters = _scooters
+	_walkers = Walkers.new()
+	add_child(_walkers)
+	_walkers.setup(_player)
 	Game.notice.connect(_hud.show_message)
 	Game.shelter_changed.connect(_refresh_flat_doors)
 	Game.night_ended.connect(_on_night_ended)
@@ -186,6 +195,8 @@ func _on_interact(area: Area3D) -> void:
 			await _ring_bell(area.get_meta("sign"))
 		"leave":
 			_leave()
+		"scooter":
+			_scooters.rent(area.get_meta("scooter"))
 		"talk":
 			_talk.open(area.get_meta("person"))
 		"eat":
@@ -530,6 +541,7 @@ func _on_night_ended() -> void:
 
 ## 5:00 and nowhere to sleep: you pass out on the street. Two wheels decide the cost.
 func _pass_out() -> void:
+	_scooters.park()
 	Game.modal_open = true
 	Game.clock_running = false
 	_hud.set_prompt("")

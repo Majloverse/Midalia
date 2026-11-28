@@ -15,6 +15,8 @@ var _nearby: Array[Area3D] = []
 var _looked: Area3D
 var _lying := false
 var _arm: SpringArm3D
+## Metres a second on a scooter, or 0 while on foot. Set by Scooters.
+var ride_speed := 0.0
 
 
 func _ready() -> void:
@@ -166,15 +168,21 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO if _busy() else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input.x, 0, input.y).rotated(Vector3.UP, _yaw)
 	var speed: float = Settings.RUN_SPEED if Input.is_action_pressed("run") else Settings.WALK_SPEED
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
+	if ride_speed > 0.0:
+		# A scooter takes a moment to get going and to stop.
+		velocity.x = move_toward(velocity.x, direction.x * ride_speed, 16.0 * delta)
+		velocity.z = move_toward(velocity.z, direction.z * ride_speed, 16.0 * delta)
+	else:
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
 	if is_on_floor():
-		if Input.is_action_just_pressed("jump") and not _busy():
+		if Input.is_action_just_pressed("jump") and not _busy() and ride_speed == 0.0:
 			velocity.y = Settings.JUMP_SPEED
 	else:
 		velocity.y -= Settings.GRAVITY * delta
 	move_and_slide()
-	_body.walk = Vector2(velocity.x, velocity.z).length() / Settings.WALK_SPEED
+	# On a scooter you stand still and let it carry you.
+	_body.walk = 0.0 if ride_speed > 0.0 else Vector2(velocity.x, velocity.z).length() / Settings.WALK_SPEED
 
 	if direction.length() > 0.1:
 		var target := atan2(-direction.x, -direction.z)

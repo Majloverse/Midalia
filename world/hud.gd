@@ -17,7 +17,7 @@ func _ready() -> void:
 	_message.position.y -= 90
 	var help := _label(Control.PRESET_BOTTOM_LEFT, 15)
 	help.position = Vector2(20, -40)
-	help.text = "WASD walk   Shift run   Space jump   Mouse look   E use   Tab phone   M map   Esc free the mouse"
+	help.text = "WASD walk   Shift run   Space jump   Mouse look   E use   F park scooter   Tab phone   M map   Esc free the mouse"
 	help.modulate.a = 0.7
 	# A small dot in the middle of the screen: what it rests on is what a click picks up.
 	var dot := ColorRect.new()
@@ -55,6 +55,8 @@ func _refresh() -> void:
 	_stats.text = "Day %d   %s\nWellbeing %d%%\nCash %d euro" % [Game.day, Game.clock_text(), Game.wellbeing, Game.cash]
 	if not Game.ate_today:
 		_stats.text += "\nNot eaten today"
+	if Game.ride_cost >= 0:
+		_stats.text += "\nScooter: %d euro so far. F to park" % Game.ride_cost
 	if not Game.cart.is_empty():
 		_stats.text += "\nBasket: %d things, %d euro" % [Game.cart.size(), Game.cart_total()]
 
