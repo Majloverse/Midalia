@@ -153,6 +153,17 @@ func load_models(chat_path: String, tone_path: String) -> bool:
 	return true
 
 
+## Whether the player is asking which language the person speaks. That is a question about
+## them, not a request for directions, even though it starts "do you know".
+static func asks_language(text: String) -> bool:
+	var lower := text.to_lower()
+	for words in ["speak english", "know english", "understand english", "talk english", "english?", "in english", "speak italian",
+			"parli inglese", "parla inglese", "sai l'inglese", "capisci l'inglese", "inglese?", "parli italiano"]:
+		if lower.contains(words):
+			return true
+	return false
+
+
 ## Whether the player wrote in Italian: a good share of the words are Italian ones.
 static func is_italian(text: String) -> bool:
 	var words := 0
@@ -237,6 +248,10 @@ func _tidy(text: String) -> String:
 		var at := text.find(cut)
 		if at > 0:
 			text = text.substr(0, at)
+	# No stage directions (*films self*), no hashtags: this is someone talking, not a script or a post.
+	var strip := RegEx.new()
+	strip.compile("\\*[^*]*\\*?|#\\w+")
+	text = strip.sub(text, "", true).replace("  ", " ").strip_edges()
 	if text.length() > Settings.REPLY_MAX_CHARS:
 		text = text.substr(0, Settings.REPLY_MAX_CHARS).rstrip(" ,") + "…"
 	for quote in ["\"", "“", "”"]:

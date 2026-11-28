@@ -29,7 +29,7 @@ const VIBES := [
 	"lawyer in a suit who checks their phone mid-sentence",
 	"art student who thinks everything is a concept",
 	"grandparent type who gives life advice nobody asked for",
-	"influencer who films everything for their story",
+	"wannabe influencer who keeps mentioning their followers",
 	"taxi driver who hates scooters with a passion",
 	"nurse coming off a night shift, kind but exhausted",
 	"aspiring DJ who invites everyone to a gig",

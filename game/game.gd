@@ -338,9 +338,13 @@ func pay_tuition() -> bool:
 func send(person: Person, text: String, in_person: bool) -> String:
 	person.history.append({"from": "player", "text": text})
 	var tone: String = await llm.tone_of(text)
-	var request := LLM.request_of(text)
+	# "Do you speak English?" is small talk with a plain answer, not a request for information.
+	var about_language := LLM.asks_language(text)
+	var request := "none" if about_language else LLM.request_of(text)
 	var in_italian := LLM.is_italian(text)
 	var result := Rules.resolve(person, tone, request, in_person, self, rng, in_italian)
+	if about_language and tone != "mean":
+		result.opener = "no, solo italiano." if person.italian else "yeah, i speak english."
 	if person.italian and not in_italian and not _told_about_italian:
 		_told_about_italian = true
 		notice.emit("%s doesn't look keen on English. People here are friendlier if you try Italian." % person.name)
